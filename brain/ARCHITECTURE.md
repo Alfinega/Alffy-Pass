@@ -82,3 +82,24 @@ Associated data: `["vault/item", 1, vaultId, id, rev]` as JSON.
 **Lock:** wipe the vault key. In the web app the whole worker that held it is also terminated.
 
 **What storage or a server can see:** how many entries there are, their random IDs, how often each was saved, their rough size in 256-byte steps, and the KDF settings. Not titles, not addresses, not usernames.
+
+## A-003 (2026-12-27) Additions after P-002
+
+- **In core:** one-time codes (`totp.ts`), item types, pin and trash. The boundary in A-001 is unchanged.
+- **What the page receives:** summaries (type, title, subtitle, address, pinned, trashed, whether it has a code). Passwords, card numbers and code secrets cross over only when one item is opened. One-time codes cross over as finished digits.
+
+```mermaid
+sequenceDiagram
+  participant U as Page (React)
+  participant W as Worker (session + core)
+  participant D as IndexedDB
+  U->>W: unlock(password)
+  W->>D: read header and items
+  W->>W: Argon2id, open vault key, open items
+  W-->>U: summaries only
+  U->>W: get(id)
+  W-->>U: that one item
+  U->>W: codes()
+  W-->>U: six digits and seconds left
+  U->>W: lock, worker terminated
+```

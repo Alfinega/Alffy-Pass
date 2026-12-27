@@ -16,3 +16,13 @@ Back to [[README]].
 - T-011 Mobile shells with OS autofill
 
 Status changes are appended below, never edited above.
+
+## 2026-12-27, after P-002
+- T-003 widened: item types, one-time codes, generator, search, pin, trash
+- T-012 opened: several vaults, custom fields, item history, attachments
+- T-013 opened: passkeys
+- T-014 opened: password health and leak alerts
+- T-015 opened: sharing, with its own crypto design
+- T-016 opened: hide-my-email aliases
+- T-017 opened: scan a QR code to add a one-time code
+- T-001 done: A-001 to A-003, D-001 to D-015

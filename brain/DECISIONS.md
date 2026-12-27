@@ -42,3 +42,16 @@ Reason: anyone who copies the vault file can guess offline forever. Length is th
 
 ## D-012 (2026-12-27) No password reset
 Reason: a reset that we could do for the user is a reset that a hostile server could do too. A recovery key the user keeps on paper is the honest alternative, planned as T-009.
+
+## D-013 (2026-12-27) One-time codes are generated in core, inside the worker
+Reason: the TOTP secret is as sensitive as a password. The page asks for the current six digits and never receives the secret, except while the person is editing that item.
+Standard: RFC 6238, with SHA-1, SHA-256 or SHA-512, 6 to 8 digits, any period from 15 to 120 seconds. Accepts a plain base32 key or an `otpauth://totp/` link. Counter-based codes (HOTP) are refused with a clear message.
+The HMAC comes from WebCrypto, because libsodium has no SHA-1. Every target has WebCrypto except React Native, which would need a stand-in.
+Trade-off to be honest about: keeping the password and its code in one vault means one break-in gets both. It still protects against leaked or guessed passwords. The codes for his email and for Alffy Pass itself should live in a separate authenticator.
+
+## D-014 (2026-12-27) One item model for all types
+Every item has a type (login, card, note, identity), a title, a note, pinned, trashed and dates, plus named text fields set per type. The type is inside the ciphertext, so storage cannot tell a card from a note.
+This extends the entry contents listed in A-002. The sealing itself is unchanged.
+
+## D-015 (2026-12-27) Not pushed while the repo is public, until he says so
+Reason: the repo he named is public, and a push cannot be taken back once someone has copied it. Work stays on the local branch `web-proof-of-concept` until he picks public or private.
