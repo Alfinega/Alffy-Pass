@@ -1,5 +1,6 @@
 'use client'
 import { FreeCamera } from '@babylonjs/core/Cameras/freeCamera'
+import type { AbstractEngine } from '@babylonjs/core/Engines/abstractEngine'
 import { Engine } from '@babylonjs/core/Engines/engine'
 import { DirectionalLight } from '@babylonjs/core/Lights/directionalLight'
 import { HemisphericLight } from '@babylonjs/core/Lights/hemisphericLight'
@@ -10,7 +11,7 @@ import { CreateBox } from '@babylonjs/core/Meshes/Builders/boxBuilder'
 import { CreateCylinder } from '@babylonjs/core/Meshes/Builders/cylinderBuilder'
 import { TransformNode } from '@babylonjs/core/Meshes/transformNode'
 import { Scene } from '@babylonjs/core/scene'
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 
 const COLUMNS = 7
 const ROWS = 6
@@ -19,18 +20,57 @@ const CLOSE_MS = 900
 /** A wall of lockers. One dark, shut door for every sealed entry on this device; the rest stand empty. */
 export function Lockers({ entries }: { entries: number }) {
   const canvas = useRef<HTMLCanvasElement>(null)
+  const [flat, setFlat] = useState(false)
   useEffect(() => {
     try {
-      return draw(canvas.current!, entries)
+      return canvas.current ? draw(canvas.current, entries) : undefined
     } catch {
-      return // No WebGL here. The lock screen works without the picture.
+      setFlat(true) // no WebGL in this browser
     }
   }, [entries])
-  return <canvas ref={canvas} className="art" aria-hidden="true" />
+  return flat ? <FlatLockers entries={entries} /> : <canvas ref={canvas} className="art" aria-hidden="true" />
+}
+
+function FlatLockers({ entries }: { entries: number }) {
+  return (
+    <svg className="art" viewBox={`-1 -1 ${COLUMNS + 2} ${ROWS + 2}`} aria-hidden="true">
+      <rect x={-0.08} y={-0.08} width={COLUMNS + 0.16} height={ROWS + 0.16} rx={0.08} fill="#d18f00" />
+      {Array.from({ length: COLUMNS * ROWS }, (_, i) => (
+        <g key={i} transform={`translate(${i % COLUMNS} ${Math.floor(i / COLUMNS)})`}>
+          <rect x={0.07} y={0.07} width={0.86} height={0.86} rx={0.04} fill={i < entries ? '#1f1a10' : '#8f6200'} />
+          {i < entries && <circle cx={0.74} cy={0.5} r={0.085} fill="#ffb81c" />}
+        </g>
+      ))}
+    </svg>
+  )
 }
 
 function draw(canvas: HTMLCanvasElement, entries: number) {
   const engine = new Engine(canvas, true, { alpha: true, premultipliedAlpha: false }, true)
+  const { scene, pose } = lockerWall(engine, entries)
+
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches
+  const start = performance.now()
+  const frame = () => {
+    const t = still ? 1 : Math.min(1, (performance.now() - start) / CLOSE_MS)
+    pose(t)
+    scene.render()
+    if (t === 1 && scene.isReady()) engine.stopRenderLoop(frame) // nothing moves after this, so stop drawing
+  }
+  engine.runRenderLoop(frame)
+
+  const resize = new ResizeObserver(() => {
+    engine.resize()
+    scene.render()
+  })
+  resize.observe(canvas)
+  return () => {
+    resize.disconnect()
+    engine.dispose()
+  }
+}
+
+export function lockerWall(engine: AbstractEngine, entries: number) {
   const scene = new Scene(engine)
   scene.clearColor = new Color4(0, 0, 0, 0)
   scene.detachControl()
@@ -85,23 +125,5 @@ function draw(canvas: HTMLCanvasElement, entries: number) {
       hinge.rotation.y = 1.9 * (1 - own) ** 3
     })
 
-  const still = matchMedia('(prefers-reduced-motion: reduce)').matches
-  const start = performance.now()
-  const frameLoop = () => {
-    const t = still ? 1 : Math.min(1, (performance.now() - start) / CLOSE_MS)
-    pose(t)
-    scene.render()
-    if (t === 1 && scene.isReady()) engine.stopRenderLoop(frameLoop) // nothing moves after this, so stop drawing
-  }
-  engine.runRenderLoop(frameLoop)
-
-  const resize = new ResizeObserver(() => {
-    engine.resize()
-    scene.render()
-  })
-  resize.observe(canvas)
-  return () => {
-    resize.disconnect()
-    engine.dispose()
-  }
+  return { scene, pose }
 }
