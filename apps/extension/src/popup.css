@@ -1,0 +1,5 @@
+/* A popup is as big as its content, up to 800 by 600. */
+body { width: 400px; }
+.vault, .lock { height: 600px; min-height: 0; overflow: auto; }
+.lock form { padding: 32px 24px; }
+.beside { display: none; }

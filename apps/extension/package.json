@@ -1,1 +1,20 @@
-{"name":"@alffy-pass/extension","version":"0.1.0","private":true,"type":"module","scripts":{"build":"vite build"},"dependencies":{"react":"19.3.1","react-dom":"19.3.1","tldts":"7.6.10"},"devDependencies":{"@types/chrome":"0.3.10"}}
+{
+  "name": "@alffy-pass/extension",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "vite build"
+  },
+  "dependencies": {
+    "@alffy-pass/sync": "0.1.0",
+    "@alffy-pass/ui": "0.1.0",
+    "@fontsource-variable/familjen-grotesk": "5.3.1",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "tldts": "7.6.10"
+  },
+  "devDependencies": {
+    "@types/chrome": "0.3.10"
+  }
+}

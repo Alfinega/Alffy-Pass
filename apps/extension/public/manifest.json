@@ -1,0 +1,14 @@
+{
+  "manifest_version": 3,
+  "name": "Alffy Pass",
+  "version": "0.1.0",
+  "description": "Your sealed vault, one click from any sign-in page.",
+  "minimum_chrome_version": "122",
+  "icons": { "16": "icon-16.png", "48": "icon-48.png", "128": "icon-128.png" },
+  "action": { "default_popup": "popup.html", "default_title": "Alffy Pass" },
+  "commands": { "_execute_action": { "suggested_key": { "default": "Ctrl+Shift+L", "mac": "Command+Shift+L" } } },
+  "permissions": ["activeTab", "clipboardWrite", "offscreen", "scripting"],
+  "content_security_policy": {
+    "extension_pages": "default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'; connect-src https://api.alfinega.com; base-uri 'none'; form-action 'none'; frame-ancestors 'none'; object-src 'none'"
+  }
+}
