@@ -1,4 +1,4 @@
-import type { FieldName, ItemType } from '@alffy-pass/core'
+import type { FieldName, ItemType, Strength } from '@alffy-pass/core'
 
 export const TYPES: Record<ItemType, { one: string; many: string }> = {
   login: { one: 'Login', many: 'Logins' },
@@ -21,6 +21,8 @@ export const FIELD_LABELS: Record<FieldName, string> = {
   phone: 'Phone',
   address: 'Address',
 }
+
+export const STRENGTH: Record<Strength, string> = { weak: 'easy to guess', fair: 'fair', strong: 'strong' }
 
 export const HIDDEN: ReadonlySet<FieldName> = new Set(['password', 'number', 'cvv', 'totp'])
 

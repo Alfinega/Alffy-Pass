@@ -1,9 +1,10 @@
 import type { ItemCode, ItemSummary } from '@alffy-pass/core'
 import { useEffect, useState } from 'react'
-import { vault } from './vault-client.ts'
+import { useShell } from './shell.ts'
 
 /** Every current one-time code, by item. Asks the worker again only when a code runs out. */
 export function useCodes(items: ItemSummary[]): Map<string, ItemCode> {
+  const { vault } = useShell()
   const [codes, setCodes] = useState<Map<string, ItemCode>>(new Map())
 
   useEffect(() => {
@@ -28,7 +29,7 @@ export function useCodes(items: ItemSummary[]): Map<string, ItemCode> {
       stopped = true
       clearInterval(timer)
     }
-  }, [items])
+  }, [items, vault])
 
   return codes
 }

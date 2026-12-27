@@ -10,9 +10,8 @@
     "node": ">=22"
   },
   "scripts": {
-    "start": "npm run build && npm run preview -w @alffy-pass/web",
     "dev": "npm run dev -w @alffy-pass/web",
-    "build": "npm run build -w @alffy-pass/web",
+    "build": "npm run build -ws --if-present",
     "test": "vitest run",
     "typecheck": "tsc -p tsconfig.json"
   },

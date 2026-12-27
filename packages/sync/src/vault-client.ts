@@ -43,7 +43,7 @@ export class WorkerVault implements Vault {
     if (this.worker !== worker) return
     worker.terminate()
     this.worker = undefined
-    this.fail('The vault is locked.')
+    this.fail('The vault is locked.', 'locked')
   }
 
   private start() {
@@ -62,8 +62,8 @@ export class WorkerVault implements Vault {
     return worker
   }
 
-  private fail(message: string) {
-    for (const { reject } of this.waiting.values()) reject(new RemoteError(message))
+  private fail(message: string, code?: string) {
+    for (const { reject } of this.waiting.values()) reject(new RemoteError(message, code))
     this.waiting.clear()
   }
 }

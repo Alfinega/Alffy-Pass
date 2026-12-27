@@ -1,25 +1,28 @@
 import { FIELDS, type FieldName, type Item, type ItemInput, type ItemType } from '@alffy-pass/core'
 import { useEffect, useState, type FormEvent } from 'react'
 import { FIELD_LABELS, HIDDEN, TYPES } from './labels.ts'
-import { vault } from './vault-client.ts'
+import { useShell } from './shell.ts'
 
 interface Props {
   id: string | undefined
-  startType: ItemType
+  /** What a new item begins with. */
+  start: { type: ItemType; vault: string; url: string }
+  vaults: string[]
   onCancel: () => void
   onSaved: (id: string) => Promise<void>
 }
 
-export function ItemForm({ id, startType, onCancel, onSaved }: Props) {
+export function ItemForm({ id, start, vaults, onCancel, onSaved }: Props) {
+  const { vault } = useShell()
   const [draft, setDraft] = useState<ItemInput | undefined>(
-    id ? undefined : { type: startType, title: '', note: '', fields: {} },
+    id ? undefined : { type: start.type, vault: start.vault, title: '', note: '', fields: start.url ? { url: start.url } : {} },
   )
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
 
   useEffect(() => {
     if (id) vault.call('get', id).then((i: Item) => setDraft(i), (e: Error) => setError(e.message))
-  }, [id])
+  }, [id, vault])
 
   if (!draft) return error ? <p role="alert" className="error">{error}</p> : null
   const setField = (name: FieldName, value: string) => setDraft({ ...draft, fields: { ...draft.fields, [name]: value } })
@@ -30,7 +33,8 @@ export function ItemForm({ id, startType, onCancel, onSaved }: Props) {
     setBusy(true)
     setError('')
     try {
-      const input: ItemInput = { type: draft.type, title: draft.title, note: draft.note, fields: draft.fields }
+      const { type, vault: into, title, note, fields } = draft
+      const input: ItemInput = { type, vault: into, title, note, fields }
       if (id) await vault.call('edit', id, input)
       await onSaved(id ?? (await vault.call('add', input)))
     } catch (e) {
@@ -57,6 +61,14 @@ export function ItemForm({ id, startType, onCancel, onSaved }: Props) {
         Title
         <input required autoFocus value={draft.title} onChange={(e) => setDraft({ ...draft, title: e.target.value })} />
       </label>
+      <div>
+        <label>
+          Vault
+          <input list="vaults" value={draft.vault} onChange={(e) => setDraft({ ...draft, vault: e.target.value })} />
+        </label>
+        <p className="small">Pick one, or type a new name to start another vault.</p>
+      </div>
+      <datalist id="vaults">{vaults.map((name) => <option key={name} value={name} />)}</datalist>
       {FIELDS[draft.type].map((name: FieldName) => (
         <div key={name}>
           <label>
@@ -91,6 +103,7 @@ export function ItemForm({ id, startType, onCancel, onSaved }: Props) {
 }
 
 function Generator({ onUse }: { onUse: (password: string) => void }) {
+  const { vault } = useShell()
   const [options, setOptions] = useState({ length: 20, digits: true, symbols: true })
   return (
     <div className="generator">

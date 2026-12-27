@@ -1,52 +1,74 @@
-import { useCallback, useEffect, useState } from 'react'
-import { IdbStore } from './idb-store.ts'
-import { LockScreen, type Sealed } from './LockScreen.tsx'
+import { Cache, type Vault } from '@alffy-pass/sync'
+import { useCallback, useEffect, useMemo, useState, type ComponentType } from 'react'
+import { copy as copyHere } from './clipboard.ts'
+import { LockScreen, type Known } from './LockScreen.tsx'
+import { ShellContext, type Site } from './shell.ts'
+import { useIdleLock } from './use-idle-lock.ts'
 import { VaultScreen } from './VaultScreen.tsx'
-import { vault } from './vault-client.ts'
 
-const IDLE_MS = 5 * 60_000
-const store = new IdbStore()
+const EMAIL_KEY = 'alffy-pass/email'
 
-export function App() {
+export interface AppProps {
+  vault: Vault
+  /** Address of the API. */
+  server: string
+  /** Locks after this long without a click or key. Leave out when something else keeps the time. */
+  lockAfterMs?: number
+  copy?: (text: string) => Promise<void>
+  /** Drawn beside the sign-in form, told how many sealed entries this device holds. */
+  Art?: ComponentType<{ entries: number }>
+  site?: Site | undefined
+}
+
+export function App({ vault, server, lockAfterMs, copy = copyHere, Art, site }: AppProps) {
   const [open, setOpen] = useState(false)
-  const [sealed, setSealed] = useState<Sealed>()
+  const [known, setKnown] = useState<Known>()
   const [failure, setFailure] = useState('')
+  const shell = useMemo(() => ({ vault, copy, site }), [vault, copy, site])
 
   // The page reads only what is already sealed, to show it on the lock screen.
   const readSealed = useCallback(async () => {
     try {
-      setSealed({ header: await store.readHeader(), items: await store.readItems() })
+      const email = localStorage.getItem(EMAIL_KEY) ?? ''
+      if (!email) return setKnown({ email, sealed: [] })
+      const cache = new Cache(email)
+      const sealed = (await cache.items()).map((record) => record.ct)
+      await cache.close()
+      setKnown({ email, sealed })
     } catch {
       setFailure('This browser is not letting Alffy Pass store anything. Private windows often do this.')
     }
   }, [])
 
-  const lock = useCallback(() => {
-    vault.lock()
-    setOpen(false)
-    void readSealed()
-  }, [readSealed])
-
-  useEffect(() => void readSealed(), [readSealed])
-
   useEffect(() => {
-    if (!open) return
-    let last = Date.now()
-    const active = () => (last = Date.now())
-    // Compares clock times, so a laptop that slept past the limit locks as soon as it wakes.
-    const check = () => Date.now() - last > IDLE_MS && lock()
-    const timer = setInterval(check, 5_000)
-    const events = ['pointerdown', 'keydown', 'scroll'] as const
-    for (const e of events) addEventListener(e, active, { capture: true, passive: true })
-    document.addEventListener('visibilitychange', check)
-    return () => {
-      clearInterval(timer)
-      for (const e of events) removeEventListener(e, active, { capture: true })
-      document.removeEventListener('visibilitychange', check)
-    }
-  }, [open, lock])
+    void readSealed()
+    // The extension's vault can already be open when its window appears.
+    vault.call('status').then((s) => s.open && setOpen(true), () => {})
+  }, [vault, readSealed])
+
+  const lock = useCallback(() => {
+    setOpen(false)
+    void vault.lock().then(readSealed)
+  }, [vault, readSealed])
+  useIdleLock(open ? lockAfterMs : undefined, lock)
 
   if (failure) return <p className="failure" role="alert">{failure}</p>
-  if (!sealed) return null
-  return open ? <VaultScreen onLock={lock} /> : <LockScreen sealed={sealed} onOpen={() => setOpen(true)} />
+  if (open)
+    return (
+      <ShellContext value={shell}>
+        <VaultScreen onLock={lock} />
+      </ShellContext>
+    )
+  if (!known) return null
+  return (
+    <LockScreen
+      known={known}
+      Art={Art}
+      onSubmit={async (method, credentials) => {
+        await vault.call(method, { server, ...credentials })
+        localStorage.setItem(EMAIL_KEY, credentials.email.trim().toLowerCase())
+        setOpen(true)
+      }}
+    />
+  )
 }

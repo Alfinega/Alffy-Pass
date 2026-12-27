@@ -1,8 +1,8 @@
 import { FIELDS, type FieldName, type Item, type ItemCode, type ItemSummary } from '@alffy-pass/core'
 import { useEffect, useState } from 'react'
-import { FIELD_LABELS, HIDDEN, TYPES, webLink } from './labels.ts'
-import { CodeChip } from './VaultScreen.tsx'
-import { vault } from './vault-client.ts'
+import { CodeChip } from './CodeChip.tsx'
+import { FIELD_LABELS, HIDDEN, STRENGTH, TYPES, webLink } from './labels.ts'
+import { useShell } from './shell.ts'
 
 interface Props {
   id: string
@@ -14,7 +14,10 @@ interface Props {
   onChanged: () => Promise<void>
 }
 
+const when = (time: number) => new Date(time).toLocaleString(undefined, { dateStyle: 'long', timeStyle: 'short' })
+
 export function ItemView({ id, summary, code, onCopy, onEdit, onClose, onChanged }: Props) {
+  const { vault } = useShell()
   const [item, setItem] = useState<Item>()
   const [visible, setVisible] = useState<ReadonlySet<FieldName>>(new Set())
   const [sure, setSure] = useState(false)
@@ -24,14 +27,14 @@ export function ItemView({ id, summary, code, onCopy, onEdit, onClose, onChanged
     let stopped = false
     vault.call('get', id).then((i) => !stopped && setItem(i), (e: Error) => !stopped && setError(e.message))
     return () => void (stopped = true)
-  }, [id])
+  }, [id, vault])
 
   const act = (work: Promise<unknown>, close = false) =>
     work.then(onChanged).then(() => close && onClose(), (e: Error) => setError(e.message))
 
   if (error) return <p role="alert" className="error">{error}</p>
   if (!item || !summary) return null
-  const { pinned, trashed } = summary
+  const { pinned, trashed, strength, reused } = summary
 
   return (
     <article>
@@ -39,7 +42,7 @@ export function ItemView({ id, summary, code, onCopy, onEdit, onClose, onChanged
       <header>
         <div>
           <h2>{item.title}</h2>
-          <p>{TYPES[item.type].one}</p>
+          <p>{TYPES[item.type].one} in {item.vault}</p>
         </div>
         <div className="actions">
           {trashed ? (
@@ -61,6 +64,14 @@ export function ItemView({ id, summary, code, onCopy, onEdit, onClose, onChanged
         </div>
       </header>
 
+      {!trashed && (strength === 'weak' || reused) && (
+        <p className="care">
+          {strength === 'weak' && 'This password is easy to guess. '}
+          {reused && 'Another login uses the same password. '}
+          Change it on the site, then save the new one here.
+        </p>
+      )}
+
       <dl>
         {FIELDS[item.type].map((name: FieldName) => {
           const value = item.fields[name]
@@ -77,7 +88,7 @@ export function ItemView({ id, summary, code, onCopy, onEdit, onClose, onChanged
           const link = name === 'url' ? webLink(value) : undefined
           return (
             <div key={name} className="field">
-              <dt>{label}</dt>
+              <dt>{label}{name === 'password' && strength && <span className={strength}>, {STRENGTH[strength]}</span>}</dt>
               <dd className={HIDDEN.has(name) ? 'secret' : undefined}>
                 {hidden ? '••••••••••' : link ? <a href={link} target="_blank" rel="noopener noreferrer">{value}</a> : value}
               </dd>
@@ -102,6 +113,11 @@ export function ItemView({ id, summary, code, onCopy, onEdit, onClose, onChanged
           </div>
         )}
       </dl>
+      <p className="small dates">
+        Changed {when(item.updatedAt)}
+        <br />
+        Created {when(item.createdAt)}
+      </p>
     </article>
   )
 }

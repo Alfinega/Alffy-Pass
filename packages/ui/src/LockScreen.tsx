@@ -1,29 +1,36 @@
-import type { ItemRecord, VaultHeader } from '@alffy-pass/core'
-import { useState, type FormEvent } from 'react'
-import { vault } from './vault-client.ts'
+import type { Credentials } from '@alffy-pass/sync'
+import { useState, type ComponentType, type FormEvent } from 'react'
 
-export interface Sealed {
-  header: VaultHeader | undefined
-  items: ItemRecord[]
+export interface Known {
+  /** The last account opened on this device, or empty. */
+  email: string
+  sealed: string[]
 }
 
-export function LockScreen({ sealed, onOpen }: { sealed: Sealed; onOpen: () => void }) {
-  const isNew = !sealed.header
+interface Props {
+  known: Known
+  Art: ComponentType<{ entries: number }> | undefined
+  onSubmit: (method: 'create' | 'unlock', credentials: Omit<Credentials, 'server'>) => Promise<void>
+}
+
+export function LockScreen({ known, Art, onSubmit }: Props) {
+  const [isNew, setIsNew] = useState(false)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
-    const form = event.currentTarget
-    const data = new FormData(form)
-    const password = String(data.get('password'))
+    const data = new FormData(event.currentTarget)
+    const text = (name: string) => String(data.get(name) ?? '')
     setError('')
-    if (isNew && password !== data.get('again')) return setError('The two passwords are not the same.')
+    if (isNew && text('password') !== text('again')) return setError('The two passwords are not the same.')
     setBusy(true)
     try {
-      await vault.call(isNew ? 'create' : 'unlock', password)
-      form.reset()
-      onOpen()
+      await onSubmit(isNew ? 'create' : 'unlock', {
+        email: text('email'),
+        password: text('password'),
+        ...(isNew && { invite: text('invite').trim() }),
+      })
     } catch (e) {
       setError((e as Error).message)
       setBusy(false)
@@ -40,35 +47,52 @@ export function LockScreen({ sealed, onOpen }: { sealed: Sealed; onOpen: () => v
             : 'Your vault is locked.'}
         </p>
         <label>
+          Email
+          <input name="email" type="email" autoComplete="off" required defaultValue={known.email} autoFocus={!known.email} disabled={busy} />
+        </label>
+        <label>
           Master password
-          <input name="password" type="password" autoComplete="off" autoFocus required disabled={busy} minLength={isNew ? 15 : undefined} />
+          <input name="password" type="password" autoComplete="off" required autoFocus={Boolean(known.email)} disabled={busy} minLength={isNew ? 15 : undefined} />
         </label>
         {isNew && (
-          <label>
-            Type it again
-            <input name="again" type="password" autoComplete="off" required disabled={busy} />
-          </label>
+          <>
+            <label>
+              Type it again
+              <input name="again" type="password" autoComplete="off" required disabled={busy} />
+            </label>
+            <label>
+              Invite code
+              <input name="invite" autoComplete="off" autoCapitalize="off" spellCheck={false} required disabled={busy} />
+            </label>
+          </>
         )}
         {error && <p role="alert" className="error">{error}</p>}
-        <button className="primary" disabled={busy}>
-          {busy ? (isNew ? 'Creating' : 'Unlocking') : isNew ? 'Create vault' : 'Unlock'}
-        </button>
+        <div className="actions">
+          <button className="primary" disabled={busy}>
+            {busy ? (isNew ? 'Creating' : 'Unlocking') : isNew ? 'Create vault' : 'Unlock'}
+          </button>
+          <button type="button" disabled={busy} onClick={() => (setIsNew(!isNew), setError(''))}>
+            {isNew ? 'I already have a vault' : 'New here'}
+          </button>
+        </div>
         <p className="small">
-          {isNew
-            ? 'Nobody can reset this password for you. If you forget it, the vault cannot be opened. This is a prototype, so use made-up entries only.'
-            : 'This is a prototype. Use made-up entries only.'}
+          {isNew && 'Nobody can reset this password for you. If you forget it, the vault cannot be opened. '}
+          This is a prototype, so use made-up entries only.
         </p>
       </form>
-      {sealed.header && (
-        <section className="sealed" aria-label="What is stored on this device">
-          <h2>What is stored on this device</h2>
-          <p>
-            {sealed.items.length === 1 ? 'One entry' : `${sealed.items.length} entries`}, sealed. Without the master
-            password this is all anyone can read.
-          </p>
-          <pre tabIndex={0}>{sealed.items.map((r) => r.ct).join('\n\n') || sealed.header.key.ct}</pre>
-        </section>
-      )}
+      <div className="beside">
+        {Art && <Art entries={known.sealed.length} />}
+        {known.sealed.length > 0 && (
+          <section className="sealed" aria-label="What is stored on this device">
+            <h2>What is stored on this device</h2>
+            <p>
+              {known.sealed.length === 1 ? 'One entry' : `${known.sealed.length} entries`}, sealed. The server holds the
+              same. Without the master password this is all anyone can read.
+            </p>
+            <pre tabIndex={0}>{known.sealed.join('\n\n')}</pre>
+          </section>
+        )}
+      </div>
     </main>
   )
 }
