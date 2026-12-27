@@ -26,3 +26,9 @@ Status changes are appended below, never edited above.
 - T-016 opened: hide-my-email aliases
 - T-017 opened: scan a QR code to add a one-time code
 - T-001 done: A-001 to A-003, D-001 to D-015
+
+## 2026-12-27, end of the first round
+- T-002 done: C-001
+- T-003 done, apart from the real-browser check: C-002, V-006
+- T-018 opened: first run in Chrome and Firefox, then record the result as a new V entry
+- T-019 opened: Mullo decides whether the repo is public or private, then push `web-proof-of-concept`

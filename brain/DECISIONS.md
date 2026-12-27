@@ -55,3 +55,9 @@ This extends the entry contents listed in A-002. The sealing itself is unchanged
 
 ## D-015 (2026-12-27) Not pushed while the repo is public, until he says so
 Reason: the repo he named is public, and a push cannot be taken back once someone has copied it. Work stays on the local branch `web-proof-of-concept` until he picks public or private.
+
+## D-016 (2026-12-27) The built app may not contact anything
+The preview server sends a Content-Security-Policy with `connect-src 'none'` and scripts only from the app itself. Even if a bad package got in, it could not send data out by fetch or run code from elsewhere. Workers take their policy from their own response, so it has to be a header. Any real host must send the same one. The sync feature will open exactly one address.
+
+## D-017 (2026-12-27) Our own look
+Three panes as in Proton Pass, because that arrangement works for a list of secrets. The look is deliberately different: a marigold lock screen, a white workspace, Familjen Grotesk type. No Proton names, colours, icons or assets.

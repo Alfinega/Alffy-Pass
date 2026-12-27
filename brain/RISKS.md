@@ -28,3 +28,12 @@ Each tab keeps its own copy of the list, and the last save wins.
 
 ## R-009 (2026-12-27) Scope
 Four platforms plus a server is months of work, and a password manager needs upkeep for as long as anyone uses it. Self-hosting Vaultwarden solves "tired of Proton Pass" in a weekend. Building is worth it as a product or to learn.
+
+## R-010 (2026-12-27) Passwords and their one-time codes in one vault
+One break-in gets both. Same trade as Proton Pass. Advice for users: keep the codes for your email and for Alffy Pass itself in a separate authenticator. See D-013.
+
+## R-011 (2026-12-27) The repo is public
+Open code is normal for password managers. But this folder lists known gaps (R-004), and a public prototype invites people to use it before it is safe. Mullo to choose, see D-015.
+
+## R-012 (2026-12-27) Copied passwords can stay on the clipboard
+The app empties the clipboard after 30 seconds, but a browser only allows that while the page has focus. Clipboard history tools keep a copy regardless.
