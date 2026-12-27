@@ -103,3 +103,26 @@ sequenceDiagram
   W-->>U: six digits and seconds left
   U->>W: lock, worker terminated
 ```
+
+## A-004 (2026-12-27) As built: web, extension, API and database
+
+```mermaid
+flowchart LR
+  subgraph Device
+    W[Web page] --- VW[Worker: core + sync]
+    P[Extension popup] --- H[Hidden page] --- VH[Worker: core + sync]
+    VW --- C1[(Sealed copy)]
+    VH --- C2[(Sealed copy)]
+  end
+  V[Vercel: pass.dev.alfinega.com] -. page and scripts .-> W
+  VW -- sealed entries only --> A[API: api.alfinega.com/pass]
+  VH -- sealed entries only --> A
+  A --- D[(PostgreSQL, same machine)]
+```
+
+- **Packages:** `core` (crypto, format, session), `sync` (API client, sealed copy, worker), `ui` (screens). `apps/web`, `apps/extension` and `apps/api` are thin around them.
+- **Key schedule, amends A-002:** Argon2id gives one root. `crypto_kdf` makes three keys from it: 1 wraps the vault key, 2 commits to it, 3 signs in. The server receives only the third, and stores a keyed hash of it.
+- **Tables:** `accounts` (email, sealed header, sign-in hash, counter), `items` (id, revision, nonce, ciphertext, counter), `sessions` (hash of the token, expiry), `attempts` (keyed hash, count).
+- **What the server can see:** email, number of entries, their padded size, and when they change. Not titles, addresses, usernames, vault names or codes.
+- **Saving:** each save names the revision it replaces. If another device was first, the API says so, the newer version is loaded, and the person saves again.
+- **Extension:** the hidden page keeps the vault open between popups and locks ten minutes after the last use. Filling happens on a click, in the top page only, over https, and only when the saved address has the same registered domain. It never submits a form.

@@ -1,380 +1,634 @@
 {
- "nodes": [
-  {
-   "id": "4813494d137e1631",
-   "type": "text",
-   "x": 560,
-   "y": 0,
-   "width": 360,
-   "height": 140,
-   "text": "# Password manager\nWeb and extension first, then desktop, then mobile",
-   "color": "5"
-  },
-  {
-   "id": "0d45f5fd462b8c70",
-   "type": "text",
-   "x": -20,
-   "y": 240,
-   "width": 320,
-   "height": 130,
-   "text": "## Shared core\nVault format, all crypto, session, generator",
-   "color": "4"
-  },
-  {
-   "id": "b0606c08f5a97ce8",
-   "type": "text",
-   "x": 380,
-   "y": 240,
-   "width": 320,
-   "height": 130,
-   "text": "## Shells\nThin apps around the core",
-   "color": "6"
-  },
-  {
-   "id": "06d4fae79c09365d",
-   "type": "text",
-   "x": 780,
-   "y": 240,
-   "width": 320,
-   "height": 130,
-   "text": "## Later services\nSync, backup, recovery",
-   "color": "3"
-  },
-  {
-   "id": "f796e2f28ae58117",
-   "type": "text",
-   "x": 1180,
-   "y": 240,
-   "width": 320,
-   "height": 130,
-   "text": "## Trust\nReview, risks, checks",
-   "color": "1"
-  },
-  {
-   "id": "c63e082dd70f83c7",
-   "type": "text",
-   "x": -10,
-   "y": 440,
-   "width": 300,
-   "height": 90,
-   "text": "Vault format, version 1"
-  },
-  {
-   "id": "58a69b8bb1f5e666",
-   "type": "text",
-   "x": -10,
-   "y": 580,
-   "width": 300,
-   "height": 90,
-   "text": "Argon2id + XChaCha20-Poly1305, by libsodium"
-  },
-  {
-   "id": "7d3af7203e8d568a",
-   "type": "text",
-   "x": -10,
-   "y": 720,
-   "width": 300,
-   "height": 90,
-   "text": "Session: unlock, read, save, lock"
-  },
-  {
-   "id": "3b6a765ede676559",
-   "type": "text",
-   "x": -10,
-   "y": 860,
-   "width": 300,
-   "height": 90,
-   "text": "Password generator"
-  },
-  {
-   "id": "4b5e57f6eb2f42b9",
-   "type": "text",
-   "x": 390,
-   "y": 440,
-   "width": 300,
-   "height": 90,
-   "text": "**Web app** (this round)"
-  },
-  {
-   "id": "a7e7e2f59b128bdb",
-   "type": "text",
-   "x": 390,
-   "y": 580,
-   "width": 300,
-   "height": 90,
-   "text": "**Extension** (next): click-to-fill"
-  },
-  {
-   "id": "49be417ad74080a0",
-   "type": "text",
-   "x": 390,
-   "y": 720,
-   "width": 300,
-   "height": 90,
-   "text": "**Desktop**: Tauri around the web app"
-  },
-  {
-   "id": "9a370ebd95136e8b",
-   "type": "text",
-   "x": 390,
-   "y": 860,
-   "width": 300,
-   "height": 90,
-   "text": "**Mobile**: native autofill, last"
-  },
-  {
-   "id": "75c75efe327a8ef3",
-   "type": "text",
-   "x": 790,
-   "y": 440,
-   "width": 300,
-   "height": 90,
-   "text": "**Sync server**: ciphertext only. Design T-004 first"
-  },
-  {
-   "id": "c4e476e5608e09ee",
-   "type": "text",
-   "x": 790,
-   "y": 580,
-   "width": 300,
-   "height": 90,
-   "text": "**Backup and import** T-006"
-  },
-  {
-   "id": "cb41b38387d6fca0",
-   "type": "text",
-   "x": 790,
-   "y": 720,
-   "width": 300,
-   "height": 90,
-   "text": "**Recovery key** T-009"
-  },
-  {
-   "id": "d1e75aca758154ee",
-   "type": "text",
-   "x": 1190,
-   "y": 440,
-   "width": 300,
-   "height": 90,
-   "text": "**Independent review** T-008, before real passwords"
-  },
-  {
-   "id": "5e12afeaaf89408e",
-   "type": "text",
-   "x": 1190,
-   "y": 580,
-   "width": 300,
-   "height": 90,
-   "text": "A web page can be swapped by its server: R-002"
-  },
-  {
-   "id": "acfe1fecda8bf79f",
-   "type": "text",
-   "x": 1190,
-   "y": 720,
-   "width": 300,
-   "height": 90,
-   "text": "Rollback is not detected yet: R-004"
-  },
-  {
-   "id": "4ca4602fd22dc638",
-   "type": "file",
-   "x": -10,
-   "y": 1060,
-   "width": 300,
-   "height": 200,
-   "file": "PROJECT.md"
-  },
-  {
-   "id": "884bce53099cf791",
-   "type": "file",
-   "x": 390,
-   "y": 1060,
-   "width": 300,
-   "height": 200,
-   "file": "ARCHITECTURE.md"
-  },
-  {
-   "id": "2e26eeb31bd408a6",
-   "type": "file",
-   "x": 790,
-   "y": 1060,
-   "width": 300,
-   "height": 200,
-   "file": "DECISIONS.md"
-  },
-  {
-   "id": "a248b6ae78d706e2",
-   "type": "file",
-   "x": 1190,
-   "y": 1060,
-   "width": 300,
-   "height": 200,
-   "file": "RISKS.md"
-  },
-  {
-   "id": "b00e8ba16e0ab363",
-   "type": "file",
-   "x": -10,
-   "y": 1320,
-   "width": 300,
-   "height": 200,
-   "file": "TASKS.md"
-  },
-  {
-   "id": "20821667c09fc24c",
-   "type": "file",
-   "x": 390,
-   "y": 1320,
-   "width": 300,
-   "height": 200,
-   "file": "CHANGES.md"
-  },
-  {
-   "id": "f2a768d430cc22dc",
-   "type": "file",
-   "x": 790,
-   "y": 1320,
-   "width": 300,
-   "height": 200,
-   "file": "VERIFICATION.md"
-  },
-  {
-   "id": "e455fd8688b521bd",
-   "type": "file",
-   "x": 1190,
-   "y": 1320,
-   "width": 300,
-   "height": 200,
-   "file": "SNAPSHOTS.md"
-  }
- ],
- "edges": [
-  {
-   "id": "3fcc28e6db84b005",
-   "fromNode": "4813494d137e1631",
-   "toNode": "0d45f5fd462b8c70",
-   "fromSide": "bottom",
-   "toSide": "top"
-  },
-  {
-   "id": "a313995408cce78a",
-   "fromNode": "4813494d137e1631",
-   "toNode": "b0606c08f5a97ce8",
-   "fromSide": "bottom",
-   "toSide": "top"
-  },
-  {
-   "id": "931e1ada720c54f8",
-   "fromNode": "4813494d137e1631",
-   "toNode": "06d4fae79c09365d",
-   "fromSide": "bottom",
-   "toSide": "top"
-  },
-  {
-   "id": "2596602330f3b55a",
-   "fromNode": "4813494d137e1631",
-   "toNode": "f796e2f28ae58117",
-   "fromSide": "bottom",
-   "toSide": "top"
-  },
-  {
-   "id": "b23e09cf6fab26c9",
-   "fromNode": "0d45f5fd462b8c70",
-   "toNode": "c63e082dd70f83c7",
-   "fromSide": "bottom",
-   "toSide": "top"
-  },
-  {
-   "id": "4cae5d3d137beda4",
-   "fromNode": "c63e082dd70f83c7",
-   "toNode": "58a69b8bb1f5e666",
-   "fromSide": "bottom",
-   "toSide": "top"
-  },
-  {
-   "id": "bee1c19481f1041b",
-   "fromNode": "58a69b8bb1f5e666",
-   "toNode": "7d3af7203e8d568a",
-   "fromSide": "bottom",
-   "toSide": "top"
-  },
-  {
-   "id": "a9ffc7e991fe704f",
-   "fromNode": "7d3af7203e8d568a",
-   "toNode": "3b6a765ede676559",
-   "fromSide": "bottom",
-   "toSide": "top"
-  },
-  {
-   "id": "cbab50d75f6a8ce6",
-   "fromNode": "b0606c08f5a97ce8",
-   "toNode": "4b5e57f6eb2f42b9",
-   "fromSide": "bottom",
-   "toSide": "top"
-  },
-  {
-   "id": "820551526c2eb171",
-   "fromNode": "4b5e57f6eb2f42b9",
-   "toNode": "a7e7e2f59b128bdb",
-   "fromSide": "bottom",
-   "toSide": "top"
-  },
-  {
-   "id": "e5b8c3f543ec997c",
-   "fromNode": "a7e7e2f59b128bdb",
-   "toNode": "49be417ad74080a0",
-   "fromSide": "bottom",
-   "toSide": "top"
-  },
-  {
-   "id": "74a31e3f09089f89",
-   "fromNode": "49be417ad74080a0",
-   "toNode": "9a370ebd95136e8b",
-   "fromSide": "bottom",
-   "toSide": "top"
-  },
-  {
-   "id": "136760ce76a78bd0",
-   "fromNode": "06d4fae79c09365d",
-   "toNode": "75c75efe327a8ef3",
-   "fromSide": "bottom",
-   "toSide": "top"
-  },
-  {
-   "id": "c5298236cd4da7e7",
-   "fromNode": "75c75efe327a8ef3",
-   "toNode": "c4e476e5608e09ee",
-   "fromSide": "bottom",
-   "toSide": "top"
-  },
-  {
-   "id": "d98fb9df79d8fe3f",
-   "fromNode": "c4e476e5608e09ee",
-   "toNode": "cb41b38387d6fca0",
-   "fromSide": "bottom",
-   "toSide": "top"
-  },
-  {
-   "id": "41cae7149c16a94c",
-   "fromNode": "f796e2f28ae58117",
-   "toNode": "d1e75aca758154ee",
-   "fromSide": "bottom",
-   "toSide": "top"
-  },
-  {
-   "id": "5c5061694aeb58e9",
-   "fromNode": "d1e75aca758154ee",
-   "toNode": "5e12afeaaf89408e",
-   "fromSide": "bottom",
-   "toSide": "top"
-  },
-  {
-   "id": "b0bfc581c8ecbf3b",
-   "fromNode": "5e12afeaaf89408e",
-   "toNode": "acfe1fecda8bf79f",
-   "fromSide": "bottom",
-   "toSide": "top"
-  }
- ]
+  "nodes": [
+    {
+      "id": "4813494d137e1631",
+      "type": "text",
+      "x": 560,
+      "y": 0,
+      "width": 360,
+      "height": 140,
+      "text": "# Password manager\nWeb and extension first, then desktop, then mobile",
+      "color": "5"
+    },
+    {
+      "id": "0d45f5fd462b8c70",
+      "type": "text",
+      "x": -20,
+      "y": 240,
+      "width": 320,
+      "height": 130,
+      "text": "## Shared core\nVault format, all crypto, session, generator",
+      "color": "4"
+    },
+    {
+      "id": "b0606c08f5a97ce8",
+      "type": "text",
+      "x": 380,
+      "y": 240,
+      "width": 320,
+      "height": 130,
+      "text": "## Shells\nThin apps around the core",
+      "color": "6"
+    },
+    {
+      "id": "06d4fae79c09365d",
+      "type": "text",
+      "x": 780,
+      "y": 240,
+      "width": 320,
+      "height": 130,
+      "text": "## Later services\nSync, backup, recovery",
+      "color": "3"
+    },
+    {
+      "id": "f796e2f28ae58117",
+      "type": "text",
+      "x": 1180,
+      "y": 240,
+      "width": 320,
+      "height": 130,
+      "text": "## Trust\nReview, risks, checks",
+      "color": "1"
+    },
+    {
+      "id": "c63e082dd70f83c7",
+      "type": "text",
+      "x": -10,
+      "y": 440,
+      "width": 300,
+      "height": 90,
+      "text": "Vault format, version 1"
+    },
+    {
+      "id": "58a69b8bb1f5e666",
+      "type": "text",
+      "x": -10,
+      "y": 580,
+      "width": 300,
+      "height": 90,
+      "text": "Argon2id + XChaCha20-Poly1305, by libsodium"
+    },
+    {
+      "id": "7d3af7203e8d568a",
+      "type": "text",
+      "x": -10,
+      "y": 720,
+      "width": 300,
+      "height": 90,
+      "text": "Session: unlock, read, save, lock"
+    },
+    {
+      "id": "3b6a765ede676559",
+      "type": "text",
+      "x": -10,
+      "y": 860,
+      "width": 300,
+      "height": 90,
+      "text": "Password generator"
+    },
+    {
+      "id": "4b5e57f6eb2f42b9",
+      "type": "text",
+      "x": 390,
+      "y": 440,
+      "width": 300,
+      "height": 90,
+      "text": "**Web app** (this round)"
+    },
+    {
+      "id": "a7e7e2f59b128bdb",
+      "type": "text",
+      "x": 390,
+      "y": 580,
+      "width": 300,
+      "height": 90,
+      "text": "**Extension** (next): click-to-fill"
+    },
+    {
+      "id": "49be417ad74080a0",
+      "type": "text",
+      "x": 390,
+      "y": 720,
+      "width": 300,
+      "height": 90,
+      "text": "**Desktop**: Tauri around the web app"
+    },
+    {
+      "id": "9a370ebd95136e8b",
+      "type": "text",
+      "x": 390,
+      "y": 860,
+      "width": 300,
+      "height": 90,
+      "text": "**Mobile**: native autofill, last"
+    },
+    {
+      "id": "75c75efe327a8ef3",
+      "type": "text",
+      "x": 790,
+      "y": 440,
+      "width": 300,
+      "height": 90,
+      "text": "**Sync server**: ciphertext only. Design T-004 first"
+    },
+    {
+      "id": "c4e476e5608e09ee",
+      "type": "text",
+      "x": 790,
+      "y": 580,
+      "width": 300,
+      "height": 90,
+      "text": "**Backup and import** T-006"
+    },
+    {
+      "id": "cb41b38387d6fca0",
+      "type": "text",
+      "x": 790,
+      "y": 720,
+      "width": 300,
+      "height": 90,
+      "text": "**Recovery key** T-009"
+    },
+    {
+      "id": "d1e75aca758154ee",
+      "type": "text",
+      "x": 1190,
+      "y": 440,
+      "width": 300,
+      "height": 90,
+      "text": "**Independent review** T-008, before real passwords"
+    },
+    {
+      "id": "5e12afeaaf89408e",
+      "type": "text",
+      "x": 1190,
+      "y": 580,
+      "width": 300,
+      "height": 90,
+      "text": "A web page can be swapped by its server: R-002"
+    },
+    {
+      "id": "acfe1fecda8bf79f",
+      "type": "text",
+      "x": 1190,
+      "y": 720,
+      "width": 300,
+      "height": 90,
+      "text": "Rollback is not detected yet: R-004"
+    },
+    {
+      "id": "4ca4602fd22dc638",
+      "type": "file",
+      "x": -10,
+      "y": 1060,
+      "width": 300,
+      "height": 200,
+      "file": "PROJECT.md"
+    },
+    {
+      "id": "884bce53099cf791",
+      "type": "file",
+      "x": 390,
+      "y": 1060,
+      "width": 300,
+      "height": 200,
+      "file": "ARCHITECTURE.md"
+    },
+    {
+      "id": "2e26eeb31bd408a6",
+      "type": "file",
+      "x": 790,
+      "y": 1060,
+      "width": 300,
+      "height": 200,
+      "file": "DECISIONS.md"
+    },
+    {
+      "id": "a248b6ae78d706e2",
+      "type": "file",
+      "x": 1190,
+      "y": 1060,
+      "width": 300,
+      "height": 200,
+      "file": "RISKS.md"
+    },
+    {
+      "id": "b00e8ba16e0ab363",
+      "type": "file",
+      "x": -10,
+      "y": 1320,
+      "width": 300,
+      "height": 200,
+      "file": "TASKS.md"
+    },
+    {
+      "id": "20821667c09fc24c",
+      "type": "file",
+      "x": 390,
+      "y": 1320,
+      "width": 300,
+      "height": 200,
+      "file": "CHANGES.md"
+    },
+    {
+      "id": "f2a768d430cc22dc",
+      "type": "file",
+      "x": 790,
+      "y": 1320,
+      "width": 300,
+      "height": 200,
+      "file": "VERIFICATION.md"
+    },
+    {
+      "id": "e455fd8688b521bd",
+      "type": "file",
+      "x": 1190,
+      "y": 1320,
+      "width": 300,
+      "height": 200,
+      "file": "SNAPSHOTS.md"
+    },
+    {
+      "id": "4ce90653b3ec9d18",
+      "type": "text",
+      "x": 1620,
+      "y": 240,
+      "width": 340,
+      "height": 130,
+      "text": "## Second round, 2026-12-27\nWeb and extension, synced. Architecture A-004, snapshot S-001",
+      "color": "4"
+    },
+    {
+      "id": "9256237eb15a521c",
+      "type": "text",
+      "x": 1620,
+      "y": 440,
+      "width": 300,
+      "height": 70,
+      "text": "### Shared packages"
+    },
+    {
+      "id": "3456ddc50684ba3c",
+      "type": "text",
+      "x": 1620,
+      "y": 570,
+      "width": 300,
+      "height": 100,
+      "text": "**core**: sign-in key, password health. C-003"
+    },
+    {
+      "id": "cd5cd15be859127e",
+      "type": "text",
+      "x": 1620,
+      "y": 710,
+      "width": 300,
+      "height": 100,
+      "text": "**sync**: sealed copy, conflicts, old-copy check. C-004, R-014"
+    },
+    {
+      "id": "b7d7923b24347ee2",
+      "type": "text",
+      "x": 1620,
+      "y": 850,
+      "width": 300,
+      "height": 100,
+      "text": "**ui**: one set of screens. C-005"
+    },
+    {
+      "id": "e9d8708accc11463",
+      "type": "text",
+      "x": 2020,
+      "y": 440,
+      "width": 300,
+      "height": 70,
+      "text": "### Live parts"
+    },
+    {
+      "id": "c8c9d5e2b63f186a",
+      "type": "text",
+      "x": 2020,
+      "y": 570,
+      "width": 300,
+      "height": 100,
+      "text": "**Web app** on Vercel: pass.dev.alfinega.com. C-006, V-012"
+    },
+    {
+      "id": "6fc772a579bd4488",
+      "type": "text",
+      "x": 2020,
+      "y": 710,
+      "width": 300,
+      "height": 100,
+      "text": "**API**: api.alfinega.com/pass. C-004, V-011"
+    },
+    {
+      "id": "33b6e95f36a32ad4",
+      "type": "text",
+      "x": 2020,
+      "y": 850,
+      "width": 300,
+      "height": 100,
+      "text": "**PostgreSQL** on his hosting. V-008, R-013, R-016"
+    },
+    {
+      "id": "3d29b95ab4b0caaf",
+      "type": "text",
+      "x": 2020,
+      "y": 990,
+      "width": 300,
+      "height": 100,
+      "text": "**Extension** for Chrome. C-007, V-013"
+    },
+    {
+      "id": "26962052a3479fe5",
+      "type": "text",
+      "x": 2420,
+      "y": 440,
+      "width": 300,
+      "height": 70,
+      "text": "### Before real passwords",
+      "color": "1"
+    },
+    {
+      "id": "b0158a70375dd7d3",
+      "type": "text",
+      "x": 2420,
+      "y": 570,
+      "width": 300,
+      "height": 100,
+      "text": "Load the extension in Chrome. T-020",
+      "color": "1"
+    },
+    {
+      "id": "28bba083cde95030",
+      "type": "text",
+      "x": 2420,
+      "y": 710,
+      "width": 300,
+      "height": 100,
+      "text": "Protect the branch. T-022, R-017",
+      "color": "1"
+    },
+    {
+      "id": "402873c33b5e5e3a",
+      "type": "text",
+      "x": 2420,
+      "y": 850,
+      "width": 300,
+      "height": 100,
+      "text": "Backups. T-021",
+      "color": "1"
+    },
+    {
+      "id": "05077cd03d9b8eea",
+      "type": "text",
+      "x": 2420,
+      "y": 990,
+      "width": 300,
+      "height": 100,
+      "text": "Independent review. T-008",
+      "color": "1"
+    }
+  ],
+  "edges": [
+    {
+      "id": "3fcc28e6db84b005",
+      "fromNode": "4813494d137e1631",
+      "toNode": "0d45f5fd462b8c70",
+      "fromSide": "bottom",
+      "toSide": "top"
+    },
+    {
+      "id": "a313995408cce78a",
+      "fromNode": "4813494d137e1631",
+      "toNode": "b0606c08f5a97ce8",
+      "fromSide": "bottom",
+      "toSide": "top"
+    },
+    {
+      "id": "931e1ada720c54f8",
+      "fromNode": "4813494d137e1631",
+      "toNode": "06d4fae79c09365d",
+      "fromSide": "bottom",
+      "toSide": "top"
+    },
+    {
+      "id": "2596602330f3b55a",
+      "fromNode": "4813494d137e1631",
+      "toNode": "f796e2f28ae58117",
+      "fromSide": "bottom",
+      "toSide": "top"
+    },
+    {
+      "id": "b23e09cf6fab26c9",
+      "fromNode": "0d45f5fd462b8c70",
+      "toNode": "c63e082dd70f83c7",
+      "fromSide": "bottom",
+      "toSide": "top"
+    },
+    {
+      "id": "4cae5d3d137beda4",
+      "fromNode": "c63e082dd70f83c7",
+      "toNode": "58a69b8bb1f5e666",
+      "fromSide": "bottom",
+      "toSide": "top"
+    },
+    {
+      "id": "bee1c19481f1041b",
+      "fromNode": "58a69b8bb1f5e666",
+      "toNode": "7d3af7203e8d568a",
+      "fromSide": "bottom",
+      "toSide": "top"
+    },
+    {
+      "id": "a9ffc7e991fe704f",
+      "fromNode": "7d3af7203e8d568a",
+      "toNode": "3b6a765ede676559",
+      "fromSide": "bottom",
+      "toSide": "top"
+    },
+    {
+      "id": "cbab50d75f6a8ce6",
+      "fromNode": "b0606c08f5a97ce8",
+      "toNode": "4b5e57f6eb2f42b9",
+      "fromSide": "bottom",
+      "toSide": "top"
+    },
+    {
+      "id": "820551526c2eb171",
+      "fromNode": "4b5e57f6eb2f42b9",
+      "toNode": "a7e7e2f59b128bdb",
+      "fromSide": "bottom",
+      "toSide": "top"
+    },
+    {
+      "id": "e5b8c3f543ec997c",
+      "fromNode": "a7e7e2f59b128bdb",
+      "toNode": "49be417ad74080a0",
+      "fromSide": "bottom",
+      "toSide": "top"
+    },
+    {
+      "id": "74a31e3f09089f89",
+      "fromNode": "49be417ad74080a0",
+      "toNode": "9a370ebd95136e8b",
+      "fromSide": "bottom",
+      "toSide": "top"
+    },
+    {
+      "id": "136760ce76a78bd0",
+      "fromNode": "06d4fae79c09365d",
+      "toNode": "75c75efe327a8ef3",
+      "fromSide": "bottom",
+      "toSide": "top"
+    },
+    {
+      "id": "c5298236cd4da7e7",
+      "fromNode": "75c75efe327a8ef3",
+      "toNode": "c4e476e5608e09ee",
+      "fromSide": "bottom",
+      "toSide": "top"
+    },
+    {
+      "id": "d98fb9df79d8fe3f",
+      "fromNode": "c4e476e5608e09ee",
+      "toNode": "cb41b38387d6fca0",
+      "fromSide": "bottom",
+      "toSide": "top"
+    },
+    {
+      "id": "41cae7149c16a94c",
+      "fromNode": "f796e2f28ae58117",
+      "toNode": "d1e75aca758154ee",
+      "fromSide": "bottom",
+      "toSide": "top"
+    },
+    {
+      "id": "5c5061694aeb58e9",
+      "fromNode": "d1e75aca758154ee",
+      "toNode": "5e12afeaaf89408e",
+      "fromSide": "bottom",
+      "toSide": "top"
+    },
+    {
+      "id": "b0bfc581c8ecbf3b",
+      "fromNode": "5e12afeaaf89408e",
+      "toNode": "acfe1fecda8bf79f",
+      "fromSide": "bottom",
+      "toSide": "top"
+    },
+    {
+      "id": "5c88e7a226e11ad1",
+      "fromNode": "4813494d137e1631",
+      "fromSide": "right",
+      "toNode": "4ce90653b3ec9d18",
+      "toSide": "top"
+    },
+    {
+      "id": "0188868ec848bc99",
+      "fromNode": "4ce90653b3ec9d18",
+      "fromSide": "bottom",
+      "toNode": "9256237eb15a521c",
+      "toSide": "top"
+    },
+    {
+      "id": "2f655ba972ad6196",
+      "fromNode": "9256237eb15a521c",
+      "fromSide": "bottom",
+      "toNode": "3456ddc50684ba3c",
+      "toSide": "top"
+    },
+    {
+      "id": "5a40c34023beeb75",
+      "fromNode": "3456ddc50684ba3c",
+      "fromSide": "bottom",
+      "toNode": "cd5cd15be859127e",
+      "toSide": "top",
+      "toEnd": "none"
+    },
+    {
+      "id": "87baa44c5bd739cf",
+      "fromNode": "cd5cd15be859127e",
+      "fromSide": "bottom",
+      "toNode": "b7d7923b24347ee2",
+      "toSide": "top",
+      "toEnd": "none"
+    },
+    {
+      "id": "339950e363192c71",
+      "fromNode": "4ce90653b3ec9d18",
+      "fromSide": "bottom",
+      "toNode": "e9d8708accc11463",
+      "toSide": "top"
+    },
+    {
+      "id": "6b96b1813060a6e7",
+      "fromNode": "e9d8708accc11463",
+      "fromSide": "bottom",
+      "toNode": "c8c9d5e2b63f186a",
+      "toSide": "top"
+    },
+    {
+      "id": "f587d539232583d8",
+      "fromNode": "c8c9d5e2b63f186a",
+      "fromSide": "bottom",
+      "toNode": "6fc772a579bd4488",
+      "toSide": "top",
+      "toEnd": "none"
+    },
+    {
+      "id": "a9e35fa05f07f5bc",
+      "fromNode": "6fc772a579bd4488",
+      "fromSide": "bottom",
+      "toNode": "33b6e95f36a32ad4",
+      "toSide": "top",
+      "toEnd": "none"
+    },
+    {
+      "id": "a9ddc31b52bf6726",
+      "fromNode": "33b6e95f36a32ad4",
+      "fromSide": "bottom",
+      "toNode": "3d29b95ab4b0caaf",
+      "toSide": "top",
+      "toEnd": "none"
+    },
+    {
+      "id": "fdc0a73a8734b8cb",
+      "fromNode": "4ce90653b3ec9d18",
+      "fromSide": "bottom",
+      "toNode": "26962052a3479fe5",
+      "toSide": "top"
+    },
+    {
+      "id": "5d9bdae4a111ade1",
+      "fromNode": "26962052a3479fe5",
+      "fromSide": "bottom",
+      "toNode": "b0158a70375dd7d3",
+      "toSide": "top"
+    },
+    {
+      "id": "f7b21636242f4d07",
+      "fromNode": "b0158a70375dd7d3",
+      "fromSide": "bottom",
+      "toNode": "28bba083cde95030",
+      "toSide": "top",
+      "toEnd": "none"
+    },
+    {
+      "id": "3d8d068381ac8020",
+      "fromNode": "28bba083cde95030",
+      "fromSide": "bottom",
+      "toNode": "402873c33b5e5e3a",
+      "toSide": "top",
+      "toEnd": "none"
+    },
+    {
+      "id": "595d326622525cda",
+      "fromNode": "402873c33b5e5e3a",
+      "fromSide": "bottom",
+      "toNode": "05077cd03d9b8eea",
+      "toSide": "top",
+      "toEnd": "none"
+    }
+  ]
 }

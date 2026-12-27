@@ -41,3 +41,15 @@ The app empties the clipboard after 30 seconds, but a browser only allows that w
 ## R-013 (2026-12-27) His hosting runs PostgreSQL 10, which stopped getting security fixes in November 2022
 It is also shared with other customers. Everything secret in our tables is already sealed, so a break-in there gives sealed data and emails. It could also delete or alter data, which the app would notice but could not repair. Fine for a prototype. Before other people use it, move to a supported PostgreSQL with backups.
 The database only accepts connections from the hosting server itself, so the app has to run on that hosting to use it.
+
+## R-014 (2026-12-27) Old copies from the server, updates R-004
+A device now refuses data older than it has already seen. A brand-new device has seen nothing, so it cannot tell. It also cannot tell if the server hides the newest changes. Closing this fully needs a signed history, or a check between devices.
+
+## R-015 (2026-12-27) An API on shared hosting
+The API shares a machine with other customers and other sites of his, and its secret sits in a file there. A break-in gives sealed vaults, emails and sign-in hashes, and lets the intruder delete data. It does not give passwords, unless a master password is weak enough to guess. Move to a server of its own before other people use it. See R-013.
+
+## R-016 (2026-12-27) No backups of the database yet
+If the table is lost, each device still has its sealed copy, but there is no way yet to send that copy back. T-006 and T-021.
+
+## R-017 (2026-12-27) Whoever can push to the repo can change the live web app
+Vercel publishes every push to `alffy`. A changed page could read master passwords, see R-002. Protect the branch and turn on two-step sign-in on GitHub and Vercel before real passwords go in.

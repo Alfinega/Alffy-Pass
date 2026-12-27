@@ -105,3 +105,19 @@ Inside the sealed entry, so the server does not learn vault names. Sharing one v
 
 ## D-028 (2026-12-27) The API answers any web origin
 It uses no cookies and no browser-stored login, so another site gains nothing by calling it that it could not get from its own server. This lets the web app and the extension use the same address, and the extension then needs no site permission for it.
+
+## D-029 (2026-12-27) Extension permissions, amends D-023
+Final list: `activeTab`, `scripting`, `offscreen`, `clipboardWrite`. `storage` was not needed, because the sealed copy sits in IndexedDB. `clipboardWrite` was added so the hidden page can clear a copied password after the popup has closed. There is no background script: the popup starts the hidden page itself.
+It still cannot read any page until the person clicks the extension there.
+
+## D-030 (2026-12-27) A made-up vault for looking around
+A button on the lock screen opens seven invented entries in memory, under a random password nobody sees. Nothing goes to the server or stays on the device. It lets people see the app without an invite code, and it lets the real crypto and worker be checked in a real browser without anyone typing a password.
+
+## D-031 (2026-12-27) Lockers without 3D
+Where a browser has no WebGL, the lock screen draws the same wall flat, as SVG. A picture must never stop someone from signing in.
+
+## D-032 (2026-12-27) Pushed straight to the default branch
+`alffy` held only the licence. He said "Push it, public is fine" and asked for Vercel, which publishes from the default branch. The first release went there directly. Later changes should go through pull requests.
+
+## D-033 (2026-12-27) How the API is released
+`npm run build -w @alffy-pass/api` makes one file. That file, `app.cjs` and `migrations/` go on the branch `api-build`, which the hosting pulls. Tables are brought up to date when the API starts. `check.mjs` on that branch is `tools/check-live-api.ts` built into one file.

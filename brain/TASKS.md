@@ -32,3 +32,18 @@ Status changes are appended below, never edited above.
 - T-003 done, apart from the real-browser check: C-002, V-006
 - T-018 opened: first run in Chrome and Firefox, then record the result as a new V entry
 - T-019 opened: Mullo decides whether the repo is public or private, then push `web-proof-of-concept`
+
+## 2026-12-27, end of the second round
+- T-004 done: C-003, C-004
+- T-005 done, apart from the first run in Chrome: C-007, V-013
+- T-012 partly done: several vaults. Custom fields, item history and attachments are open
+- T-014 partly done: weak and reused passwords. Leak alerts are open
+- T-018 partly done: V-012. Still open: Firefox, Safari, a phone, and the 3D lockers on a screen
+- T-019 done: he chose public
+- T-020 opened: load the extension in Chrome, make a vault, fill a sign-in page, record the result
+- T-021 opened: nightly backup of the database, and a supported PostgreSQL version
+- T-022 opened: protect the `alffy` branch, and two-step sign-in on GitHub and Vercel
+- T-023 opened: offer to save a new login from the page
+- T-024 opened: Trusted Types on the web app
+- T-025 opened: Firefox build of the extension
+Suggested order: T-020, T-022, T-006, T-007, T-009, T-021, then T-008 before any real password.
