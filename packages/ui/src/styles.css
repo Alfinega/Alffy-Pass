@@ -152,7 +152,7 @@ dt .weak { color: var(--alarm); }
   nav { flex-direction: row; align-items: center; gap: 4px; padding: 4px 0 8px 12px; scrollbar-width: none; }
   nav ul, nav ul:first-child { display: flex; flex: none; }
   nav button { flex: none; }
-  nav > button, nav > button:hover { position: sticky; right: 0; background: var(--marigold); box-shadow: 0 0 0 8px var(--marigold); margin-inline: 8px 12px; }
+  nav > button, nav > button:hover { position: sticky; right: 12px; background: var(--marigold); box-shadow: 0 0 0 12px var(--marigold); margin-inline: 12px; }
   nav li button { white-space: nowrap; }
   .list, .panel { grid-area: main; border-radius: 0; border-right: 0; }
   .vault[data-panel='none'] .panel, .vault:not([data-panel='none']) .list { display: none; }

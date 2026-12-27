@@ -57,3 +57,6 @@ Opened `https://pass.dev.alfinega.com` in a Chromium browser, wide and at 500 pi
 ## V-013 (2026-12-27) Extension: PARTIALLY VERIFIED
 Tests cover the fill rules on made-up pages, matching of sites and lookalikes, the messages between popup and hidden page, refusal of other senders, the ten-minute lock and the thirty-second clipboard clearing, all with a stand-in for Chrome. The build has no `eval` and loads nothing from outside.
 NOT VERIFIED: loading it into a real Chrome. No Chrome that accepts extensions was available.
+
+## V-014 (2026-12-27) Lock in a real browser: VERIFIED. Adds to V-012
+On the live site at 500 pixels wide, Lock stays in view while the places scroll sideways, and pressing it returns to the lock screen and drops the made-up vault.
