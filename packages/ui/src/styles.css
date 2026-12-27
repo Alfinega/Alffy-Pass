@@ -30,6 +30,8 @@ button:disabled { opacity: 0.6; cursor: progress; }
 .primary:hover { background: #000; }
 .danger { background: var(--alarm); border-color: var(--alarm); color: #fff; }
 .danger:hover { background: #7e150c; }
+.quiet { justify-self: start; padding-inline: 0; border-color: transparent; text-decoration: underline; text-underline-offset: 4px; }
+.quiet:hover { background: none; text-decoration-thickness: 2px; }
 
 label { display: grid; gap: 4px; font-weight: 600; }
 input:not([type='radio'], [type='checkbox'], [type='range']), textarea, select {

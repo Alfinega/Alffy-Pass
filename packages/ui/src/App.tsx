@@ -43,7 +43,7 @@ export function App({ vault, server, lockAfterMs, copy = copyHere, Art, site }: 
   useEffect(() => {
     void readSealed()
     // The extension's vault can already be open when its window appears.
-    vault.call('status').then((s) => s.open && setOpen(true), () => {})
+    vault.call('status').then((s) => s.open && setOpen(true), (e: Error) => setFailure(e.message))
   }, [vault, readSealed])
 
   const lock = useCallback(() => {
@@ -64,6 +64,7 @@ export function App({ vault, server, lockAfterMs, copy = copyHere, Art, site }: 
     <LockScreen
       known={known}
       Art={Art}
+      onDemo={() => vault.call('demo').then(() => setOpen(true))}
       onSubmit={async (method, credentials) => {
         await vault.call(method, { server, ...credentials })
         localStorage.setItem(EMAIL_KEY, credentials.email.trim().toLowerCase())

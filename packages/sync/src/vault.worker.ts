@@ -11,6 +11,7 @@ import {
 } from '@alffy-pass/core'
 import { Api } from './api.ts'
 import { Cache } from './cache.ts'
+import { demoVault } from './demo.ts'
 import { SyncStore } from './sync-store.ts'
 
 export interface Credentials {
@@ -35,13 +36,19 @@ const connect = ({ server, email: typed, invite }: Credentials) => {
 const api = {
   create: async (c: Credentials) => void (session = await VaultSession.create(connect(c), c.password)),
   unlock: async (c: Credentials) => void (session = await VaultSession.unlock(connect(c), c.password)),
+  demo: async () => void (session = await demoVault()),
   /** Wipes the key and signs out. The caller then ends the worker. */
   lock: async () => {
     session?.lock()
     session = undefined
     store?.close()
+    store = undefined
   },
-  status: async () => ({ open: Boolean(session), offline: store?.offline ?? false }),
+  /** Also proves that the crypto can start here. */
+  status: async () => {
+    await ready()
+    return { open: Boolean(session), offline: store?.offline ?? false, demo: Boolean(session) && !store }
+  },
   refresh: () => open().refresh(),
   list: async () => open().list(),
   get: async (id: string) => open().get(id),

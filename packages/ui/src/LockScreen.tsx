@@ -10,31 +10,38 @@ export interface Known {
 interface Props {
   known: Known
   Art: ComponentType<{ entries: number }> | undefined
+  onDemo: () => Promise<void>
   onSubmit: (method: 'create' | 'unlock', credentials: Omit<Credentials, 'server'>) => Promise<void>
 }
 
-export function LockScreen({ known, Art, onSubmit }: Props) {
+export function LockScreen({ known, Art, onDemo, onSubmit }: Props) {
   const [isNew, setIsNew] = useState(false)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
 
-  async function submit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault()
-    const data = new FormData(event.currentTarget)
-    const text = (name: string) => String(data.get(name) ?? '')
+  async function run(work: () => Promise<void>) {
     setError('')
-    if (isNew && text('password') !== text('again')) return setError('The two passwords are not the same.')
     setBusy(true)
     try {
-      await onSubmit(isNew ? 'create' : 'unlock', {
-        email: text('email'),
-        password: text('password'),
-        ...(isNew && { invite: text('invite').trim() }),
-      })
+      await work()
     } catch (e) {
       setError((e as Error).message)
       setBusy(false)
     }
+  }
+
+  function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    const data = new FormData(event.currentTarget)
+    const text = (name: string) => String(data.get(name) ?? '')
+    if (isNew && text('password') !== text('again')) return setError('The two passwords are not the same.')
+    void run(() =>
+      onSubmit(isNew ? 'create' : 'unlock', {
+        email: text('email'),
+        password: text('password'),
+        ...(isNew && { invite: text('invite').trim() }),
+      }),
+    )
   }
 
   return (
@@ -75,6 +82,11 @@ export function LockScreen({ known, Art, onSubmit }: Props) {
             {isNew ? 'I already have a vault' : 'New here'}
           </button>
         </div>
+        {!known.email && (
+          <button type="button" className="quiet" disabled={busy} onClick={() => run(onDemo)}>
+            Look around with made-up entries
+          </button>
+        )}
         <p className="small">
           {isNew && 'Nobody can reset this password for you. If you forget it, the vault cannot be opened. '}
           This is a prototype, so use made-up entries only.

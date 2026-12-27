@@ -21,7 +21,7 @@ const EMPTY: Record<string, string> = {
 export function VaultScreen({ onLock }: { onLock: () => void }) {
   const { vault, copy, site } = useShell()
   const [items, setItems] = useState<ItemSummary[]>([])
-  const [offline, setOffline] = useState(false)
+  const [mode, setMode] = useState({ offline: false, demo: false })
   const [problem, setProblem] = useState('')
   const [place, setPlace] = useState<Place>('all')
   const [type, setType] = useState<ItemType | 'any'>('any')
@@ -37,9 +37,9 @@ export function VaultScreen({ onLock }: { onLock: () => void }) {
   /** Picks up what other devices saved. */
   const sync = useCallback(async () => {
     try {
-      const { open, offline } = await vault.call('status')
+      const { open, ...mode } = await vault.call('status')
       if (!open) return onLock()
-      setOffline(offline)
+      setMode(mode)
       if (await vault.call('refresh')) await load()
       setProblem('')
     } catch (e) {
@@ -115,9 +115,12 @@ export function VaultScreen({ onLock }: { onLock: () => void }) {
       </nav>
 
       <section className="list" aria-label="Items">
-        {(problem || offline) && (
+        {(problem || mode.offline || mode.demo) && (
           <p className="banner" role="status">
-            {problem || 'No connection. You can read, but not save, until you lock and unlock online.'}
+            {problem ||
+              (mode.demo
+                ? 'These entries are made up, and vanish when you lock.'
+                : 'No connection. You can read, but not save, until you lock and unlock online.')}
           </p>
         )}
         <div className="bar">

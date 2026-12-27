@@ -198,6 +198,25 @@ it('goes back to the lock screen when something else locked the vault', async ()
   await screen.findByText(/Your vault is locked/)
 })
 
+it('opens a made-up vault that never reaches the server or the device', async () => {
+  const asked = vi.fn()
+  vi.stubGlobal('fetch', asked)
+  show()
+  await user.click(await screen.findByRole('button', { name: /Look around/ }))
+  expect(await screen.findByText(/entries are made up/, {}, wait)).toBeTruthy()
+  expect(items().getAllByRole('listitem')).toHaveLength(7)
+  await click('Lock')
+  await screen.findByText(/Your vault is locked/)
+  expect(asked).not.toHaveBeenCalled()
+  expect(localStorage.length).toBe(0)
+})
+
+it('says so when the vault cannot start', async () => {
+  const broken = { call: async () => Promise.reject(new Error('The vault could not start in this browser.')), lock: async () => {} }
+  render(<App vault={broken as never} server="" />)
+  expect((await screen.findByRole('alert')).textContent).toContain('could not start')
+})
+
 it('only web addresses become links', () => {
   expect(webLink('example.com/a')).toBe('https://example.com/a')
   expect(webLink('http://example.com')).toBe('http://example.com/')
