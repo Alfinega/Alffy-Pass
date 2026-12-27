@@ -1,6 +1,5 @@
 /**
- * What core writes, and where. Each platform supplies a VaultStore
- * (IndexedDB on the web, a file on desktop, a server later).
+ * What core writes, and where. Each platform supplies a VaultStore.
  * Everything here can be read by an attacker: treat it as public.
  */
 
@@ -27,26 +26,38 @@ export interface ItemRecord {
   ct: string
 }
 
+/**
+ * `signInKey` proves to a server that this person knows the master password.
+ * It cannot open the vault. A store without a server ignores it.
+ */
 export interface VaultStore {
-  readHeader(): Promise<VaultHeader | undefined>
-  /** Must fail rather than replace a header that is already there. */
-  createHeader(header: VaultHeader): Promise<void>
+  /** The settings needed to turn the master password into keys. */
+  readKdf(): Promise<KdfSettings | undefined>
+  /** Must fail with 'exists' rather than replace a vault. */
+  create(header: VaultHeader, signInKey: string): Promise<void>
+  open(signInKey: string): Promise<VaultHeader>
+  /** Every current entry, newest version. */
   readItems(): Promise<ItemRecord[]>
+  /** Must fail with 'conflict' unless this is the next revision. */
   putItem(record: ItemRecord): Promise<void>
-  deleteItem(id: string): Promise<void>
+  deleteItem(id: string, rev: number): Promise<void>
 }
 
-/** For tests and for shells that keep the vault in memory. */
+/** For tests and tools. */
 export class MemoryStore implements VaultStore {
   header: VaultHeader | undefined
+  signInKey: string | undefined
   items = new Map<string, ItemRecord>()
 
-  async readHeader() {
-    return this.header && structuredClone(this.header)
+  async readKdf() {
+    return this.header && structuredClone(this.header.kdf)
   }
-  async createHeader(header: VaultHeader) {
-    if (this.header) throw new Error('header exists')
+  async create(header: VaultHeader, signInKey: string) {
     this.header = structuredClone(header)
+    this.signInKey = signInKey
+  }
+  async open() {
+    return structuredClone(this.header!)
   }
   async readItems() {
     return structuredClone([...this.items.values()])

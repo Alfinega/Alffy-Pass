@@ -37,3 +37,7 @@ Open code is normal for password managers. But this folder lists known gaps (R-0
 
 ## R-012 (2026-12-27) Copied passwords can stay on the clipboard
 The app empties the clipboard after 30 seconds, but a browser only allows that while the page has focus. Clipboard history tools keep a copy regardless.
+
+## R-013 (2026-12-27) His hosting runs PostgreSQL 10, which stopped getting security fixes in November 2022
+It is also shared with other customers. Everything secret in our tables is already sealed, so a break-in there gives sealed data and emails. It could also delete or alter data, which the app would notice but could not repair. Fine for a prototype. Before other people use it, move to a supported PostgreSQL with backups.
+The database only accepts connections from the hosting server itself, so the app has to run on that hosting to use it.

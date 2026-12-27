@@ -7,6 +7,10 @@ export type VaultErrorCode =
   | 'weak-password'
   | 'bad-code-secret'
   | 'locked'
+  | 'offline' // the server could not be reached
+  | 'conflict' // another device saved this entry first
+  | 'rolled-back' // the server offered something older than this device has seen
+  | 'refused' // the server said no; the message says why
 
 export class VaultError extends Error {
   readonly code: VaultErrorCode

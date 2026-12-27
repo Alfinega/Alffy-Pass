@@ -9,7 +9,7 @@ import type { ItemRecord, KdfSettings, VaultHeader } from './store.ts'
 export const DEFAULT_KDF = { passes: 3, memKiB: 64 * 1024 } as const
 const KDF_LIMITS = { passes: [3, 20], memKiB: [64 * 1024, 1024 * 1024] } as const
 const SUBKEY_CONTEXT = 'passvlt1' // crypto_kdf wants exactly 8 characters
-const SUBKEY = { wrap: 1, commit: 2 /* 3 is reserved for signing in to a server */ } as const
+const SUBKEY = { wrap: 1, commit: 2, signIn: 3 } as const
 const PAD_TO = 256
 
 const b64 = (bytes: Uint8Array) => sodium.to_base64(bytes, sodium.base64_variants.URLSAFE_NO_PADDING)
@@ -23,20 +23,37 @@ export const wipe = (key: Uint8Array) => sodium.memzero(key)
 export const randomId = () => b64(sodium.randombytes_buf(16))
 export const randomBelow = (n: number) => sodium.randombytes_uniform(n)
 
-function assertSupported(h: VaultHeader) {
+const unsupported = () =>
+  new VaultError('unsupported', 'This vault uses a format or settings this version does not accept.')
+
+function assertKdf(kdf: KdfSettings) {
   const within = (n: unknown, [min, max]: readonly [number, number]) =>
     typeof n === 'number' && Number.isInteger(n) && n >= min && n <= max
   if (
-    h.format !== 'password-vault' ||
-    h.version !== 1 ||
-    h.kdf?.alg !== 'argon2id13' ||
-    !within(h.kdf.passes, KDF_LIMITS.passes) ||
-    !within(h.kdf.memKiB, KDF_LIMITS.memKiB)
+    kdf?.alg !== 'argon2id13' ||
+    !within(kdf.passes, KDF_LIMITS.passes) ||
+    !within(kdf.memKiB, KDF_LIMITS.memKiB) ||
+    typeof kdf.salt !== 'string' ||
+    !/^[\w-]{22}$/.test(kdf.salt)
   )
-    throw new VaultError('unsupported', 'This vault uses a format or settings this version does not accept.')
+    throw unsupported()
 }
 
-function passwordKeys(password: string, kdf: KdfSettings) {
+export const newKdf = (): KdfSettings => ({
+  alg: 'argon2id13',
+  ...DEFAULT_KDF,
+  salt: b64(sodium.randombytes_buf(sodium.crypto_pwhash_SALTBYTES)),
+})
+
+export interface PasswordKeys {
+  wrap: Uint8Array
+  commit: Uint8Array
+  /** The only one that ever leaves the device. */
+  signIn: string
+}
+
+export function passwordKeys(password: string, kdf: KdfSettings): PasswordKeys {
+  assertKdf(kdf) // before the password is used, because the settings may come from a server
   // NFKC so that the same password typed on another device gives the same bytes.
   const secret = sodium.from_string(password.normalize('NFKC'))
   const master = sodium.crypto_pwhash(
@@ -49,9 +66,10 @@ function passwordKeys(password: string, kdf: KdfSettings) {
   )
   const wrap = sodium.crypto_kdf_derive_from_key(32, SUBKEY.wrap, SUBKEY_CONTEXT, master)
   const commit = sodium.crypto_kdf_derive_from_key(32, SUBKEY.commit, SUBKEY_CONTEXT, master)
+  const signIn = b64(sodium.crypto_kdf_derive_from_key(32, SUBKEY.signIn, SUBKEY_CONTEXT, master))
   wipe(secret)
   wipe(master)
-  return { wrap, commit }
+  return { wrap, commit, signIn }
 }
 
 const headerBinding = (vaultId: string, k: KdfSettings) =>
@@ -66,22 +84,19 @@ const committed = (nonce: Uint8Array, ct: Uint8Array, ad: Uint8Array) => {
   return all
 }
 
-/** Makes a new vault key and seals it with the master password. */
-export function createKey(password: string): { header: VaultHeader; vaultKey: Uint8Array } {
+export function wipeKeys(keys: PasswordKeys) {
+  wipe(keys.wrap)
+  wipe(keys.commit)
+}
+
+/** Makes a new vault key and seals it. */
+export function createKey(keys: PasswordKeys, kdf: KdfSettings): { header: VaultHeader; vaultKey: Uint8Array } {
   const vaultId = randomId()
-  const kdf: KdfSettings = {
-    alg: 'argon2id13',
-    ...DEFAULT_KDF,
-    salt: b64(sodium.randombytes_buf(sodium.crypto_pwhash_SALTBYTES)),
-  }
   const vaultKey = sodium.crypto_aead_xchacha20poly1305_ietf_keygen()
-  const keys = passwordKeys(password, kdf)
   const nonce = sodium.randombytes_buf(sodium.crypto_aead_xchacha20poly1305_ietf_NPUBBYTES)
   const ad = headerBinding(vaultId, kdf)
   const ct = sodium.crypto_aead_xchacha20poly1305_ietf_encrypt(vaultKey, ad, null, nonce, keys.wrap)
   const commit = sodium.crypto_auth(committed(nonce, ct, ad), keys.commit)
-  wipe(keys.wrap)
-  wipe(keys.commit)
   return {
     header: {
       format: 'password-vault',
@@ -94,25 +109,16 @@ export function createKey(password: string): { header: VaultHeader; vaultKey: Ui
   }
 }
 
-export function openKey(password: string, header: VaultHeader): Uint8Array {
-  assertSupported(header)
-  const wrong = () =>
-    new VaultError('wrong-password', 'That master password does not open this vault.')
-  let keys: ReturnType<typeof passwordKeys> | undefined
+export function openKey(keys: PasswordKeys, header: VaultHeader): Uint8Array {
+  if (header.format !== 'password-vault' || header.version !== 1) throw unsupported()
   try {
-    keys = passwordKeys(password, header.kdf)
     const nonce = unb64(header.key.nonce)
     const ct = unb64(header.key.ct)
     const ad = headerBinding(header.vaultId, header.kdf)
-    if (!sodium.crypto_auth_verify(unb64(header.key.commit), committed(nonce, ct, ad), keys.commit)) throw wrong()
+    if (!sodium.crypto_auth_verify(unb64(header.key.commit), committed(nonce, ct, ad), keys.commit)) throw 0
     return sodium.crypto_aead_xchacha20poly1305_ietf_decrypt(null, ct, ad, nonce, keys.wrap)
   } catch {
-    throw wrong()
-  } finally {
-    if (keys) {
-      wipe(keys.wrap)
-      wipe(keys.commit)
-    }
+    throw new VaultError('wrong-password', 'That master password does not open this vault.')
   }
 }
 
@@ -142,3 +148,7 @@ export function openItem(record: ItemRecord, vaultId: string, vaultKey: Uint8Arr
     throw new VaultError('damaged', 'An entry in this vault was changed or damaged, so it was not opened.')
   }
 }
+
+/** A keyed fingerprint, to spot reused passwords without keeping them around. */
+export const fingerprint = (text: string, vaultKey: Uint8Array) =>
+  b64(sodium.crypto_generichash(16, sodium.from_string(text), vaultKey))

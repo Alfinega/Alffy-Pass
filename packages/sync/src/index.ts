@@ -1,0 +1,5 @@
+export { Api } from './api.ts'
+export { Cache, type Cached } from './cache.ts'
+export { SyncStore } from './sync-store.ts'
+export { RemoteError, WorkerVault, type Vault } from './vault-client.ts'
+export type { Answer, Ask, Credentials, VaultApi, VaultMethod } from './vault.worker.ts'

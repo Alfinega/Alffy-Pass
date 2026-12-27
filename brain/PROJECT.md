@@ -46,3 +46,13 @@ Back to [[README]].
 | Password health and leak alerts | Later, T-014 |
 | Sharing | Later, T-015. Needs its own crypto design |
 | Hide-my-email aliases | Later, T-016. Needs a mail service, not only an app |
+
+## P-003 (2026-12-27, 15:24 Kampala) Stack, database and screens
+
+**In his words:** "infact, create a postgresql database on my hosting and do the necessary / thats the proton pass interface, do yourself the honors / start with the web and extension, nextjs + drizzle + zod + babylonjs(where applicable)".
+
+- **Stack:** Next.js, Drizzle, Zod, and Babylon.js where it fits. The core package stays as it is.
+- **Database:** PostgreSQL on his own cPanel hosting.
+- **Scope now:** the web app and the browser extension, both syncing through the database. This brings T-004 and T-005 forward.
+- **Screens:** follow the arrangement in the two screenshots he sent: search and create along the top, vaults down the left, a list grouped by date, details on the right with a health notice, field cards and dates. Own look.
+- **Note on the screenshots:** they show real accounts. They were only looked at blurred, for the layout. Nothing from them is in this repo.

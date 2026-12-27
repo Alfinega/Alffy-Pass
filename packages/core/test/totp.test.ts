@@ -46,7 +46,7 @@ describe('keys as sites show them', () => {
 
 it('the session gives finished codes, skips the trash, and refuses a bad key on save', async () => {
   const session = await VaultSession.create(new MemoryStore(), 'plum anchor violet tractor')
-  const base = { type: 'login' as const, note: '' }
+  const base = { type: 'login' as const, vault: '', note: '' }
   await session.add({ ...base, title: 'With code', fields: { totp: SECRETS.SHA1 } })
   await session.add({ ...base, title: 'Without', fields: {} })
   const gone = await session.add({ ...base, title: 'Gone', fields: { totp: SECRETS.SHA1 } })

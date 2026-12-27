@@ -27,3 +27,10 @@ Colour contrast, calculated: sealed text on marigold 5.27, body text on marigold
 
 ## V-006 (2026-12-27) A real browser: NOT VERIFIED
 There was no real browser to use where this was built. Not checked: how the screens look, whether the policy lets the worker and WebAssembly start, the clipboard, and unlock time on a phone. First thing to do when it is run: create a vault, add an entry, lock, unlock.
+
+## V-007 (2026-12-27) Clean copy: VERIFIED
+A fresh clone, then `npm ci`, type check, all 42 tests, build and `tools/smoke-build.mjs`: all passed. `npm audit`: 0 known vulnerabilities.
+
+## V-008 (2026-12-27, 15:28 Kampala) Database on his hosting: VERIFIED
+Created through the hosting connector: one new database and one user for it. The server answered `PostgreSQL 10.23`, UTF8, with md5 password checks and no TLS. The user can connect and create tables. The first password was replaced on the server straight away, and the old one is refused. The new one exists only in a settings file on that server, outside every web folder and readable by the account alone. It is not in this repo.
+His other databases were not touched. Server names, user names and paths are left out here because this repo is public.

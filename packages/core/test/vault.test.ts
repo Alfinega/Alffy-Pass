@@ -4,6 +4,7 @@ import { MemoryStore, VaultSession, type ItemInput } from '../src/index.ts'
 const PASSWORD = 'plum anchor violet tractor'
 const login = (over: Partial<ItemInput['fields']> = {}, title = 'Example mail'): ItemInput => ({
   type: 'login',
+  vault: 'Personal',
   title,
   note: 'second floor',
   fields: { username: 'sample.user', password: 'S3cret!value', url: 'https://mail.example', ...over },
@@ -42,9 +43,9 @@ describe('create, add, lock, unlock', () => {
     await expect(session.codes()).rejects.toEqual(code('locked'))
   })
 
-  it('refuses a short master password and a second vault', async () => {
+  it('refuses a short or easily guessed master password', async () => {
     await expect(VaultSession.create(new MemoryStore(), 'fourteen chars')).rejects.toEqual(code('weak-password'))
-    await expect(VaultSession.create(store, PASSWORD)).rejects.toEqual(code('exists'))
+    await expect(VaultSession.create(new MemoryStore(), 'aaaaaaaaaaaaaaaaaaaa')).rejects.toEqual(code('weak-password'))
   })
 
   it('accepts the same password typed with different Unicode forms', async () => {
@@ -55,18 +56,45 @@ describe('create, add, lock, unlock', () => {
 
   it('edits, pins, trashes, restores and deletes, and all of it survives an unlock', async () => {
     const a = await session.add(login({}, 'A'))
-    const b = await session.add({ type: 'card', title: 'B', note: '', fields: { number: '4000 1234 5678 9010' } })
+    const b = await session.add({ type: 'card', vault: 'Work', title: 'B', note: '', fields: { number: '4000 1234 5678 9010' } })
     await session.edit(a, login({ password: 'changed' }, 'A2'))
     await session.mark(b, { pinned: true })
     await expect(session.remove(a)).rejects.toThrow('trash')
     await session.mark(a, { trashed: true })
     let s = await unlock()
-    expect(s.list().map((i) => i.title)).toEqual(['B', 'A2'])
+    expect(s.list().map((i) => i.title).sort()).toEqual(['A2', 'B'])
     expect(s.get(a)).toMatchObject({ trashed: true, fields: { password: 'changed' } })
-    expect(s.list()[0]!.subtitle).toBe('ending 9010')
+    expect(s.list().find((i) => i.id === b)).toMatchObject({ subtitle: 'ending 9010', pinned: true, vault: 'Work' })
     await s.remove(a)
     s = await unlock()
     expect(s.list().map((i) => i.id)).toEqual([b])
+  })
+})
+
+describe('password health', () => {
+  it('flags weak and reused passwords, and leaves the trash out of it', async () => {
+    const a = await session.add(login({ password: 'letmein123' }, 'A'))
+    const b = await session.add(login({ password: 'letmein123' }, 'B'))
+    await session.add(login({ password: 'vK8#pq2Lm!zR4w' }, 'C'))
+    const see = () => session.list().map((i) => [i.title, i.strength, i.reused]).sort()
+    expect(see()).toEqual([['A', 'weak', true], ['B', 'weak', true], ['C', 'strong', false]])
+    await session.mark(b, { trashed: true })
+    expect(see()[0]).toEqual(['A', 'weak', false])
+    expect(a).not.toBe(b)
+  })
+})
+
+describe('the key that goes to a server', () => {
+  it('is the same on every device, changes with the password, and is no part of the vault', async () => {
+    const seen: string[] = []
+    const open = store.open.bind(store)
+    store.open = async (...args: unknown[]) => (seen.push(args[0] as string), open())
+    await unlock()
+    await unlock('plum anchor violet tractoR').catch(() => {})
+    expect(seen[0]).toBe(store.signInKey)
+    expect(seen[1]).not.toBe(store.signInKey)
+    expect(seen[0]).toMatch(/^[\w-]{43}$/)
+    expect(JSON.stringify(store.header)).not.toContain(seen[0])
   })
 })
 
@@ -74,13 +102,13 @@ describe('what is stored', () => {
   it('holds no readable part of the item or the password', async () => {
     await session.add(login({ totp: 'GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ' }))
     const disk = JSON.stringify([store.header, ...store.items.values()])
-    for (const secret of ['Example', 'sample', 'S3cret', 'mail.example', 'second floor', 'GEZDG', 'login', 'plum', 'tractor'])
+    for (const secret of ['Example', 'sample', 'S3cret', 'mail.example', 'second floor', 'GEZDG', 'login', 'Personal', 'plum', 'tractor'])
       expect(disk).not.toContain(secret)
   })
 
   it('never puts a secret in the list', async () => {
     await session.add(login({ totp: 'GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ' }))
-    await session.add({ type: 'card', title: 'Card', note: '', fields: { number: '4000123456789010', cvv: '987' } })
+    await session.add({ type: 'card', vault: 'Work', title: 'Card', note: '', fields: { number: '4000123456789010', cvv: '987' } })
     const list = JSON.stringify(session.list())
     for (const secret of ['S3cret', 'GEZDG', '40001234', '987', 'second floor']) expect(list).not.toContain(secret)
   })

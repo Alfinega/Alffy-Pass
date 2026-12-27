@@ -61,3 +61,47 @@ The preview server sends a Content-Security-Policy with `connect-src 'none'` and
 
 ## D-017 (2026-12-27) Our own look
 Three panes as in Proton Pass, because that arrangement works for a list of secrets. The look is deliberately different: a marigold lock screen, a white workspace, Familjen Grotesk type. No Proton names, colours, icons or assets.
+
+## D-018 (2026-12-27) Next.js serves the pages and the API; the vault still runs in a worker
+Reason: his choice of stack, P-003. The page stays a client app: the server never renders, sees or logs anything from inside a vault. Replaces the Vite web app of C-002. The screens move to `packages/ui`, so the extension uses the same ones.
+
+## D-019 (2026-12-27) What the server may hold
+Allowed: email, the Argon2id settings and salt, the sealed vault key, sealed entries, and a keyed hash of the sign-in key. Never: the master password, the master key, the wrapping key, the vault key, or any entry in the clear.
+The sign-in key is subkey 3 of the master key (reserved in A-002). It proves that a device knows the password. It cannot be turned back into the master key or the other subkeys. The server stores `HMAC-SHA256(server secret, sign-in key)`, so a copied database cannot be used to sign in.
+Someone who steals the database can still try passwords against the sealed vault key, 64 MiB and 3 passes a guess. That is true of every password manager with a server, and is why D-011 matters.
+Alternative considered: OPAQUE, which hides even the sign-in key from the server. Better, and worth moving to later. Not now, because it needs one more security library and the gain is small while one person runs both ends.
+
+## D-020 (2026-12-27) Sign-in happens on every unlock, with no cookies
+The session token lives in the worker's memory beside the vault key, and both go on lock. No cookie means no cross-site request forgery, and the extension signs in the same way as the web app.
+
+## D-021 (2026-12-27) The server is the source, the device keeps a sealed copy
+Unlocking and reading work offline from the sealed copy. Saving needs a connection. Offline editing would need merging, which is not worth the risk in a first version.
+Each save names the revision it replaces. If another device saved first, the server refuses, the app fetches the newer version and says so. Nothing is silently overwritten.
+
+## D-022 (2026-12-27) Spotting old copies
+A device remembers the newest revision of every entry and the server's counter. If the server later offers something older, the vault refuses to open it. A brand-new device has nothing to compare with, so R-004 is reduced, not closed.
+
+## D-023 (2026-12-27) The extension asks for almost no permissions
+`activeTab`, `scripting`, `storage` and `offscreen`. No access to all sites, and no script sitting in every page. It can touch a page only after the person clicks its icon on that page. Cost: no fill button inside the login box, and no offer to save yet.
+The vault runs in the same worker as on the web, hosted by an offscreen document, because Chrome stops an extension's background worker after 30 idle seconds. The key stays in memory and is never written to extension storage.
+Filling needs a click, the same registrable domain by the Public Suffix List, and https. Only the top page is filled, never a frame.
+
+## D-024 (2026-12-27) Babylon.js on the web lock screen only
+It draws one closed locker for every sealed entry on the device. It loads after the form, stays out of the extension, and has no access to the worker. With reduced motion turned on, it holds still.
+Cost to know: it is a large library on the page where the master password is typed, so it is one more thing to trust. It can be removed by deleting one component.
+
+## D-025 (2026-12-27) Sign-up is closed unless the person has the invite code
+The server refuses new accounts without `SIGNUP_CODE`. A prototype on a public address must not collect strangers' vaults.
+
+## D-026 (2026-12-27) Vaults are a name on each item
+Inside the sealed entry, so the server does not learn vault names. Sharing one vault with someone will need a key per vault, T-015.
+
+## D-027 (2026-12-27, 15:31 Kampala) Where each part runs. Replaces the server half of D-018
+**In his words:** "only the database sits on my hosting, and the api through api.alfinega.com", "please push to vercel, and assign a dev domein on namewcheap zone editor", and on the repo: "Push it, public is fine" (closes D-015 and T-019).
+- **Database:** PostgreSQL on his hosting. It listens on that machine only, checked on 2026-12-27, so nothing outside can connect.
+- **API:** a small Node app on the same hosting, at `https://api.alfinega.com/pass`. The rest of that address belongs to other projects and is left alone.
+- **Web app:** Next.js on Vercel at `https://pass.dev.alfinega.com`. It holds no secret and never touches the database.
+- **API framework:** Hono with Zod on every request and Drizzle for the database. The API is bundled into one file, because a full install of the monorepo on shared hosting would be slow and fragile.
+
+## D-028 (2026-12-27) The API answers any web origin
+It uses no cookies and no browser-stored login, so another site gains nothing by calling it that it could not get from its own server. This lets the web app and the extension use the same address, and the extension then needs no site permission for it.

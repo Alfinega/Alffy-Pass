@@ -2,25 +2,47 @@
 import {
   generatePassword,
   ready,
+  strengthOf,
   VaultError,
   VaultSession,
   type GeneratorOptions,
   type Item,
   type ItemInput,
 } from '@alffy-pass/core'
-import { IdbStore } from './idb-store.ts'
+import { Api } from './api.ts'
+import { Cache } from './cache.ts'
+import { SyncStore } from './sync-store.ts'
 
-const store = new IdbStore()
+export interface Credentials {
+  server: string
+  email: string
+  password: string
+  invite?: string
+}
+
 let session: VaultSession | undefined
+let store: SyncStore | undefined
 
 const open = () => {
   if (!session) throw new VaultError('locked', 'The vault is locked.')
   return session
 }
+const connect = ({ server, email: typed, invite }: Credentials) => {
+  const email = typed.trim().toLowerCase()
+  return (store = new SyncStore(email, new Api(server), new Cache(email), invite))
+}
 
 const api = {
-  create: async (password: string) => void (session = await VaultSession.create(store, password)),
-  unlock: async (password: string) => void (session = await VaultSession.unlock(store, password)),
+  create: async (c: Credentials) => void (session = await VaultSession.create(connect(c), c.password)),
+  unlock: async (c: Credentials) => void (session = await VaultSession.unlock(connect(c), c.password)),
+  /** Wipes the key and signs out. The caller then ends the worker. */
+  lock: async () => {
+    session?.lock()
+    session = undefined
+    store?.close()
+  },
+  status: async () => ({ open: Boolean(session), offline: store?.offline ?? false }),
+  refresh: () => open().refresh(),
   list: async () => open().list(),
   get: async (id: string) => open().get(id),
   add: (input: ItemInput) => open().add(input),
@@ -29,11 +51,13 @@ const api = {
   remove: (id: string) => open().remove(id),
   codes: () => open().codes(),
   generate: async (options: GeneratorOptions) => (await ready(), generatePassword(options)),
+  strength: async (password: string) => strengthOf(password),
 }
 export type VaultApi = typeof api
+export type VaultMethod = keyof VaultApi
 export interface Ask {
   id: number
-  method: keyof VaultApi
+  method: VaultMethod
   args: unknown[]
 }
 export type Answer = { id: number; value: unknown } | { id: number; error: { code?: string; message: string } }
